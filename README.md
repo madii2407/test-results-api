@@ -2,6 +2,10 @@
 
 A small API that stores automated test results and summarises them. Built with Node, TypeScript and Express.
 
+**Live demo:** https://test-results-api.onrender.com/summary
+
+It runs on a free plan, so the first request can take about a minute. New versions go live automatically once the tests pass.
+
 ## Run it
 
 Needs Node 22 or later.
