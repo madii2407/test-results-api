@@ -6,6 +6,7 @@ import express, {
 import {
   getAll,
   getFailed,
+  getPassed,
   getFast,
   getSlow,
   saveResult,
@@ -37,6 +38,10 @@ export function createApp(db: Database) {
   app.get("/results", async (req: Request, res: Response) => {
     if (req.query.status === "failed") {
       res.json(await getFailed(db));
+      return;
+    }
+    if (req.query.status === "passed") {
+      res.json(await getPassed(db));
       return;
     }
     if (req.query.slow === "true") {

@@ -32,6 +32,7 @@ The API runs at http://localhost:3000.
 | `POST /results` | Saves a result. Returns 201, or 400 with a list of problems |
 | `GET /results` | Returns every saved result |
 | `GET /results?status=failed` | Returns only failed results |
+| `GET /results?status=passed` | Returns only passed results |
 | `GET /results?slow=true` | Returns only results over 200 ms |
 | `GET /results?fast=true` | Returns only results of 200 ms or less |
 | `GET /summary` | Returns the total, pass rate and three slowest tests |
