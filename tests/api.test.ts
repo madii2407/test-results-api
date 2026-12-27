@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, beforeEach, test } from "node:test";
+import { after, afterEach, before, beforeEach, test } from "node:test";
+import { PGlite } from "@electric-sql/pglite";
 import { createApp } from "../src/app.js";
+import { createTable } from "../src/db.js";
+
+const db = new PGlite(); // a small Postgres in memory, only for the tests
 
 let server: Server;
 let url: string;
 
-// Every test gets a new server with no stored results.
+before(() => createTable(db));
+after(() => db.close());
+
+// Every test gets a new server and an empty table.
 beforeEach(async () => {
-  server = createApp().listen(0); // 0 = pick any free port
+  await db.query("TRUNCATE results");
+  server = createApp(db).listen(0); // 0 = pick any free port
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
   url = `http://localhost:${(server.address() as AddressInfo).port}`;
 });
@@ -122,4 +130,17 @@ test("returns only fast results when asked", async () => {
 
   const all = await fetch(`${url}/results`);
   assert.deepEqual(await all.json(), [login, search, edge]);
+});
+
+test("keeps results when the server restarts", async () => {
+  await post(login);
+
+  server.closeAllConnections();
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+  server = createApp(db).listen(0);
+  await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+  url = `http://localhost:${(server.address() as AddressInfo).port}`;
+
+  const saved = await fetch(`${url}/results`);
+  assert.deepEqual(await saved.json(), [login]);
 });

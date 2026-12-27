@@ -1,6 +1,6 @@
 # Test Results API
 
-A small API that stores automated test results and summarises them. Built with Node, TypeScript and Express.
+A small API that stores automated test results and summarises them. Built with Node, TypeScript, Express and Postgres.
 
 **Live demo:** https://test-results-api.onrender.com/summary
 
@@ -8,7 +8,15 @@ It runs on a free plan, so the first request can take about a minute. New versio
 
 ## Run it
 
-Needs Node 22 or later.
+Needs Node 22 or later and a Postgres database. [Neon](https://neon.com) has a free one.
+
+Create a file called `.env` with your database's connection string:
+
+```
+DATABASE_URL=postgresql://user:password@host/dbname
+```
+
+`.env` holds a password, so Git ignores it. Then run:
 
 ```bash
 npm install
@@ -45,8 +53,8 @@ npm test
 npm run typecheck
 ```
 
-The tests start a real server on a free port and send it HTTP requests. They also run on GitHub for every push.
+The tests start a real server on a free port and send it HTTP requests. They use PGlite, a small Postgres that runs in memory, so they need no setup and never touch the live data. They also run on GitHub for every push.
 
 ## Limits
 
-Results are kept in memory, so they are lost when the server stops. A database is the next step.
+There is no login, so anyone with the link can add and read results.

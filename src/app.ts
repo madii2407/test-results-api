@@ -3,17 +3,24 @@ import express, {
   type Request,
   type Response,
 } from "express";
+import {
+  getAll,
+  getFailed,
+  getFast,
+  getSlow,
+  saveResult,
+  type Database,
+} from "./db.js";
 import { findProblems, summarise, type TestResult } from "./results.js";
 
-// Each call builds a fresh app with its own empty list, so tests never share data.
-export function createApp() {
+// The database is passed in, so the tests can use their own instead of the live one.
+export function createApp(db: Database) {
   const app = express();
-  const results: TestResult[] = [];
 
   // Turns the raw JSON text of a request into req.body.
   app.use(express.json());
 
-  app.post("/results", (req: Request, res: Response) => {
+  app.post("/results", async (req: Request, res: Response) => {
     const problems = findProblems(req.body);
 
     if (problems.length > 0) {
@@ -23,32 +30,28 @@ export function createApp() {
 
     const { name, status, duration } = req.body as TestResult;
     const result: TestResult = { name, status, duration };
-    results.push(result);
+    await saveResult(db, result);
     res.status(201).json(result);
   });
 
-  app.get("/results", (req: Request, res: Response) => {
+  app.get("/results", async (req: Request, res: Response) => {
     if (req.query.status === "failed") {
-      const failed = results.filter((r) => r.status === "failed");
-      res.json(failed);
+      res.json(await getFailed(db));
       return;
     }
     if (req.query.slow === "true") {
-      const slow = results.filter((r) => r.duration > 200);
-      res.json(slow);
+      res.json(await getSlow(db));
       return;
     }
-
     if (req.query.fast === "true") {
-      const fast = results.filter((r) => r.duration <= 200);
-      res.json(fast);
+      res.json(await getFast(db));
       return;
     }
-    res.json(results);
+    res.json(await getAll(db));
   });
 
-  app.get("/summary", (_req: Request, res: Response) => {
-    res.json(summarise(results));
+  app.get("/summary", async (_req: Request, res: Response) => {
+    res.json(summarise(await getAll(db)));
   });
 
   // Express recognises an error handler by its four parameters.
