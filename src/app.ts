@@ -44,6 +44,10 @@ export function createApp(db: Database) {
       res.json(await getPassed(db));
       return;
     }
+    if (req.query.status !== undefined) {
+      res.status(400).json({ errors: ["status must be 'passed' or 'failed'"]});
+      return;
+    }
     if (req.query.slow === "true") {
       res.json(await getSlow(db));
       return;
