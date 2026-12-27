@@ -156,3 +156,9 @@ test("keeps results when the server restarts", async () => {
   const saved = await fetch(`${url}/results`);
   assert.deepEqual(await saved.json(), [login]);
 });
+
+test("rejects an unknown status filter", async () => {
+  const res = await fetch(`${url}/results?status=banana`);
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), {errors: ["status must be 'passed' or 'failed'"]});
+});

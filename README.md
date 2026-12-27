@@ -46,6 +46,7 @@ Example body for `POST /results`:
 `status` is `passed` or `failed`. `duration` is in milliseconds.
 
 Use one filter at a time. If a request has several, only the first match applies, in the order shown above.
+A `status` other than `passed` or `failed` returns 400
 
 ## Test it
 
