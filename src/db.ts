@@ -38,6 +38,13 @@ export async function getFailed(db: Database) {
   return rows as TestResult[];
 }
 
+export async function getPassed(db: Database) {
+  const { rows } = await db.query(
+    "SELECT name, status, duration FROM results WHERE status = 'passed' ORDER BY id",
+  );
+  return rows as TestResult[];
+}
+
 export async function getSlow(db: Database) {
   const { rows } = await db.query(
     "SELECT name, status, duration FROM results WHERE duration > 200 ORDER BY id",

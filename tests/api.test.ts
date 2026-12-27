@@ -104,6 +104,18 @@ test("returns only failed results when asked", async () => {
   assert.deepEqual(await all.json(), [login, search]);
 });
 
+test("returns only passed results when asked", async () => {
+  const search = { name: "search works", status: "failed", duration: 300 };
+  await post(login);
+  await post(search);
+
+  const passed = await fetch(`${url}/results?status=passed`);
+  assert.deepEqual(await passed.json(), [login]);
+
+  const all = await fetch(`${url}/results`);
+  assert.deepEqual(await all.json(), [login, search]);
+});
+
 test("returns only slow results when asked", async () => {
   const search = { name: "search works", status: "passed", duration: 300 };
   const edge = { name: "edge case", status: "failed", duration: 200 };
